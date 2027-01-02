@@ -44,21 +44,30 @@ sissy:{p:['quadriceps'],s:[],v:{az:64,z:3.5,c:[0,-.3,.1]},pose:t=>({pos:[0,li(.0
 toalha:{p:['costas'],s:['biceps','trapezio'],v:{az:118,z:3.5,c:[0,-.3,.5]},pose:t=>({pos:[0,-.22,li(-1.15,-.45,t)],bacia:li(-22,-10,t),cab:li(14,4,t),pe:[.32,TOR,.55],pes:0,joelho:[.1,.2,1],mao:[.34,.95,li(1.28,.92,t)],cotovelo:[.35,-.5,-1],palma:90,dedos:90}),eq:(T,O)=>{T.caixa([0,-.2,1.75],[.16,5.7,1.1]);for(const s of [1,-1])T.pega(O.pega(s),O.pega(s).clone().set(.08*s,.95,1.42),.05)}}
 };
 for(const k in N)if(N[k])X[k]=N[k];
-/* correr, pedalar e nadar: o boneco do treino do dia, no ecra de abertura do telemovel */
-{const TAU=Math.PI*2,CH=TOR-.26,PAS=[[.02,.72],[0,.22],[0,-.35],[.16,-.95],[1,-1.35],[1.45,-.75],[1.02,.25],[.42,.82]];
-const passada=u=>{const n=PAS.length,f=((u%1)+1)%1*n,i=Math.floor(f),t=f-i,p=j=>PAS[(i+j+n)%n];return [0,1].map(c=>{const a=p(-1)[c],b=p(0)[c],d=p(1)[c],e=p(2)[c];return .5*(2*b+(d-a)*t+(2*a-5*b+4*d-e)*t*t+(3*b-a-3*d+e)*t*t*t)})},LAD=[['E',0],['D',.5]];
-X.correr={seq:1,p:['quadriceps','gemeos'],s:['gluteos','posteriores'],v:{az:66,z:3.45,c:[0,-.35,0]},pose:t=>{const u=t*6,o={pos:[0,-.13+.07*Math.sin(u*TAU*2-.6),-.06],bacia:9,cab:-7,joelho:[.03,.25,1],maoCorpo:1,cotovelo:[.18,-.45,-1],palma:90,dedos:80};
- for(const [l,d] of LAD){const [y,z]=passada(u+d),b=.5+.5*Math.cos((u+d+.42)*TAU);o['pe'+l]=[.2,TOR+y,z];o['pes'+l]=li(-4,62,Math.min(1,Math.max(0,y/1.2)));o['mao'+l]=[li(.72,.46,b),li(.42,1.28,b),li(-.62,1.05,b)]}return o},eq:nada};
+/* correr, pedalar e nadar: o boneco do treino do dia, no ecra de abertura do telemovel. Ele olha para +z.
+   Cada volta passa por posicoes-chave, com passagem suave entre elas */
+{const TAU=Math.PI*2,CH=TOR-.26,LAD=[['E',0],['D',.5]],volta=(K,u)=>{const n=K.length,f=((u%1)+1)%1*n,i=Math.floor(f),t=f-i,p=j=>K[(i+j+n)%n];return K[0].map((_,c)=>{const a=p(-1)[c],b=p(0)[c],d=p(1)[c],e=p(2)[c];return .5*(2*b+(d-a)*t+(2*a-5*b+4*d-e)*t*t+(3*b-a-3*d+e)*t*t*t)})};
+/* passada: altura e avanco do tornozelo, e inclinacao do pe. Assenta a frente, empurra atras, sobe o calcanhar, leva o joelho a frente */
+const PAS=[[.03,.62,-10],[0,.16,0],[.02,-.36,10],[.24,-.92,48],[.98,-1.38,84],[1.44,-.86,70],[1.10,.16,26],[.44,.80,-6]];
+X.correr={seq:1,p:['quadriceps','gemeos'],s:['gluteos','posteriores'],v:{az:66,z:3.45,c:[0,-.3,0]},pose:t=>{const u=t*7,o={pos:[0,-.10-.08*Math.cos((u-.12)*TAU*2),-.06],bacia:10,torax:-2,cab:-7,vira:-11*Math.cos((u-.04)*TAU),joelho:[.04,.25,1],maoCorpo:1,cotovelo:[.22,-.5,-1],palma:90,dedos:85};
+ for(const [l,d] of LAD){const [y,z,p]=volta(PAS,u+d),b=.5-.5*Math.cos((u+d-.04)*TAU);o['pe'+l]=[.17,TOR+y,z];o['pes'+l]=p;o['mao'+l]=[li(.80,.40,b),li(.36,1.30,b),li(-.66,1.02,b)]}return o},eq:nada};
 let quadroE;
-X.pedalar={seq:1,p:['quadriceps'],s:['gluteos','gemeos','posteriores'],v:{az:74,z:3.7,c:[0,-.95,.55]},pose:t=>{const u=t*5,o={pos:[0,.10,-.35],bacia:38,torax:8,cab:-34,mao:[.44,-.02,2],cotovelo:[.5,-.6,-.6],joelho:[.02,.35,1],palma:60,dedos:80,punho:0,fase:u};
- for(const [l,d] of LAD){const a=(u+d)*TAU;o['pe'+l]=[.26,-2.02+.42*Math.cos(a),.08+.42*Math.sin(a)];o['pes'+l]=8+10*Math.sin(a+.6)}return o},
+X.pedalar={seq:1,p:['quadriceps'],s:['gluteos','gemeos','posteriores'],v:{az:74,z:3.7,c:[0,-.95,.55]},pose:t=>{const u=t*7,o={pos:[.015*Math.sin(u*TAU),.10,-.35],bacia:40,torax:12,cab:-42,vira:3*Math.sin(u*TAU),incl:1.5*Math.sin(u*TAU),mao:[.42,.0,1.98],cotovelo:[.55,-.8,-.5],joelho:[.02,.35,1],palma:70,dedos:85,punho:0,fase:u};
+ for(const [l,d] of LAD){const a=(u+d)*TAU;o['pe'+l]=[.22,-2.02+.42*Math.cos(a),.08+.42*Math.sin(a)];o['pes'+l]=10-14*Math.cos(a+.9)}return o},
  eq:(T,O,t,P)=>{const base=O.pega(1),V=p=>base.clone().set(...p),claro=/papel|lilas/.test(document.documentElement.dataset.cor||''),R=1.12,y=CH+R,B=[0,-2.28,.28],D=[0,-.42,1.72],F=[0,y,2.5],A=[0,y,-1.45],J=[0,-.62,-.53];
-  const g=(a,b,r=.035)=>{const o=T.pega(V(a),V(b),r);if(claro&&o){if(!quadroE){quadroE=o.material.clone();quadroE.uniforms.c.value.set('#35606f')}o.material=quadroE}},roda=(c,q)=>[0,c[1]+R*Math.sin(q),c[2]+R*Math.cos(q)];
-  for(const c of [A,F]){for(let i=0;i<26;i++)g(roda(c,i/26*TAU),roda(c,(i+1)/26*TAU),.04);for(let i=0;i<5;i++)g(c,roda(c,i/5*TAU-P.fase*3),claro?.016:.011)}
-  g(B,[0,-.30,-.62]);g(B,[0,-.72,1.8]);g(J,D);g(B,A,.026);g(J,A,.026);g(D,F);g(D,[0,-.08,1.66]);g([0,-.08,1.66],[0,-.08,1.95]);g([-.5,-.08,1.95],[.5,-.08,1.95]);T.caixa([0,-.24,-.5],[.34,.10,.85]);
-  for(const d of [0,.5]){const a=(P.fase+d)*TAU,x=d?-.14:.14,k=[x,B[1]+.42*Math.cos(a),B[2]+.42*Math.sin(a)];g([x,B[1],B[2]],k,.03);g(k,[x*2.6,k[1],k[2]],.045)}}};
-X.nadar={seq:1,p:['costas','ombros'],s:['triceps','peito'],v:{az:62,el:16,z:3.3,c:[0,-1.75,.2]},pose:t=>{const u=t*3,o={pos:[0,-1.75,-.3],bacia:88,cab:-10,lado:16*Math.sin(u*TAU),joelho:[.02,-1,.1],cotovelo:[.55,.75,0],palma:180,dedos:6,pes:null,ponta:30};
- for(const [l,d] of LAD){const a=(u+d)*TAU,s=Math.sin(a);o['mao'+l]=[li(.62,.8,Math.max(0,s)),-1.72+(s>0?.95:1.45)*s,1.35+1.72*Math.cos(a)];o['pe'+l]=[.24,-1.68+.24*Math.sin((u*3+d)*TAU),-3.02]}return o},eq:nada}}
+  const g=(a,b,r=.035)=>{const o=T.pega(V(a),V(b),r);if(claro&&o){if(!quadroE){quadroE=o.material.clone();quadroE.uniforms.c.value.set('#35606f')}o.material=quadroE}},roda=(c,q,r=R,x=0)=>[x,c[1]+r*Math.sin(q),c[2]+r*Math.cos(q)],aro=(c,r,n,e,x=0)=>{for(let i=0;i<n;i++)g(roda(c,i/n*TAU,r,x),roda(c,(i+1)/n*TAU,r,x),e)};
+  for(const c of [A,F]){aro(c,R,30,.045);for(let i=0;i<10;i++)g(c,roda(c,i/10*TAU-P.fase*TAU/5*3),claro?.012:.008);g([-.12,c[1],c[2]],[.12,c[1],c[2]],.06)}
+  /* quadro, forquetas aos pares, guiador de estrada e selim */
+  g(B,[0,-.30,-.62],.04);g(B,[0,-.72,1.8],.045);g(J,D,.04);for(const x of [-.1,.1]){g([x,B[1],B[2]],[x,A[1],A[2]],.022);g([x*.5,J[1],J[2]],[x,A[1],A[2]],.02);g([x,-.62,1.79],[x,F[1],F[2]],.03)}g([0,-.72,1.8],[0,-.08,1.62],.045);g([0,-.08,1.62],[0,-.08,1.90],.035);g([-.42,-.08,1.90],[.42,-.08,1.90],.032);
+  for(const x of [-.42,.42]){const C=[[-.08,1.90],[-.08,2.10],[-.20,2.22],[-.40,2.16],[-.46,1.96]];for(let i=0;i<4;i++)g([x,...C[i]],[x,...C[i+1]],.032)}
+  T.caixa([0,-.23,-.62],[.34,.09,.36]);T.caixa([0,-.24,-.28],[.13,.08,.42]);
+  /* pedaleira, corrente e pedais */
+  aro(B,.20,14,.018,.13);g([.13,B[1]+.20,B[2]],[.13,A[1]+.09,A[2]],.011);g([.13,B[1]-.20,B[2]],[.13,A[1]-.09,A[2]],.011);
+  for(const [l,d] of LAD){const a=(P.fase+d)*TAU,x=l=='E'?.15:-.15,k=[x,B[1]+.42*Math.cos(a),B[2]+.42*Math.sin(a)];g([x,B[1],B[2]],k,.032);g(k,[x*2.2,k[1],k[2]],.05)}}};
+/* bracada de crawl, [afastamento, altura, avanco] da mao: entra a frente, estica, agarra a agua, puxa por baixo, empurra ate a coxa, sai e volta por cima com o cotovelo alto */
+const AG=-1.62,BRA=[[.50,-.10,3.10],[.50,-.24,3.16],[.56,-.72,2.86],[.46,-1.16,2.10],[.40,-1.14,1.18],[.56,-.76,.24],[.82,.02,-.30],[1.06,.52,.62],[.84,.44,2.10]].map(([x,y,z])=>[x,AG+y,z]);
+X.nadar={seq:1,p:['costas','ombros'],s:['triceps','peito'],v:{az:62,el:14,z:3.05,c:[0,-1.75,.05]},pose:t=>{const u=t*3,o={pos:[0,AG-.10,-.35],bacia:89,torax:-3,cab:-12,vira:30*Math.cos((u-.02)*TAU),palma:170,dedos:4,pes:null,ponta:26};
+ for(const [l,d] of LAD){const k=((u+d)%1+1)%1,acima=Math.max(0,Math.sin((k-.62)/.38*Math.PI))*(k>.62?1:0),f=(u*3+d)*TAU;o['mao'+l]=volta(BRA,u+d);o['cotovelo'+l]=[li(.75,.55,acima),li(.55,1,acima),li(.35,-.1,acima)];o['pe'+l]=[.17,AG-.10+.30*Math.sin(f),-3.12+.05*Math.cos(f)];o['joelho'+l]=[.02,-1,.1]}return o},eq:nada}}
 })();
 /* o movimento de um exercicio da lista, com o musculo principal dele. Sem movimento proprio, o corpo parado com o musculo aceso */
 window.movEx=f=>{let x=f.a&&window.X?.[f.a];if(!x){const b={...(window.X?.corpoF||{}),p:[f.m],s:[]};if(['gluteos','posteriores','gemeos','costas','trapezio','lombar','triceps'].includes(f.m)&&b.v)b.v={...b.v,az:148};return b}if(f.q&&x.eq&&(f.t!='k'||/haltere|kettlebell/i.test(f.n))){const eq=x.eq,c=f.t!='k';x={...x,eq:(T,...a)=>eq({...T,barra:c?()=>{}:p=>T.halter(p,[1,0,0],.26),halter:c?()=>{}:T.halter},...a)}}return x.p.includes(f.m)?x:{...x,p:[f.m],s:[...new Set([...x.p,...x.s])].filter(m=>m!=f.m)}};

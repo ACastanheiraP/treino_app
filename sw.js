@@ -1,10 +1,10 @@
 'use strict';
 /* Depois de instalada, a app usa sempre a copia guardada no telemovel e nunca vai buscar ficheiros a rede.
    Subir VERSAO a cada atualizacao; testes/app.py confirma que nao falta nenhum ficheiro na lista. */
-const VERSAO='motus-3.5';
+const VERSAO='motus-3.6';
 const FICHEIROS=['./','index.html','tema.js','painel.css','movel.css','ginasio.css','cena.js','base.js','painel.js','nomes.js','dados.js','cofre.js','ginasio.js','movel.js','saude.js','bonecos.js','casa.js','fonte.woff2','manifest.webmanifest','icone-180.png','icone-192.png','icone-512.png'];
 /* soma dos ficheiros, para a barra de progresso; testes/app.py confirma o valor */
-const TAMANHO=2640502;
+const TAMANHO=2641962;
 /* guarda tudo ou nada, e vai dizendo a app quanto ja chegou */
 async function guarda(){const c=await caches.open(VERSAO);let n=0,u=-1;
  const soma=async k=>{n+=k;const p=Math.min(99,Math.floor(n/TAMANHO*100));if(p<=u)return;u=p;for(const j of await self.clients.matchAll({includeUncontrolled:true,type:'window'}))j.postMessage({descarga:p})};
