@@ -15,7 +15,7 @@ const nome=t=>TP[t]?.[0]||OU[t.replace('outro:','')]||t.replace('outro:','');con
 let B,tr=[],filtro='todos',sel=null,quantos=25,periodo=180;
 const api=(u,o)=>local(u,o);
 const post=(u,b)=>api(u,{method:'POST',body:b});
-async function carregar(){B=await api('/api/dados');configura();
+async function carregar(){const novo=!B;B=await api('/api/dados');if(novo){RZ.dataset.cor=B.opcoes.cores||'petroleo';amostras()}configura();
  tr=B.treinos.map(x=>({t:x[0],tipo:x[1],min:+x[2],km:+x[3],kcal:+x[4],fc:+x[5],fcx:+x[6],sub:+x[7],pis:+x[8],zn:x[9].split('/').map(Number),fonte:x[10],fim:x[11]}));ligaGin();tr.sort((a,b)=>a.t<b.t?1:a.t>b.t?-1:0);desenhar()}
 /* a sessao registada na app e a gravada pelo relogio sao um so treino: a da app acaba perto do fim da do relogio */
 function ligaGin(){const f=tr.filter(x=>x.tipo=='forca').map(x=>({x,a:+D(x.t),b:+D(x.fim||x.t)})),par=[];for(const s of B.ginasio||[]){const d=+D(s.d);for(const q of f)if(d>=q.a-3e5&&d<=q.b+36e5)par.push([Math.abs(d-q.b),s,q.x])}

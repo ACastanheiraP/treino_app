@@ -9,7 +9,7 @@ import datetime, functools, http.server, json, os, pathlib, re, subprocess, sys,
 from playwright.sync_api import sync_playwright
 RAIZ = pathlib.Path(__file__).resolve().parent.parent; PAINEL = RAIZ.parent/'motus'; EXE = sys.argv[1]
 IMG = sys.argv[sys.argv.index('--imagens')+1] if '--imagens' in sys.argv else None
-PARTES = ['dados', 'ecras', 'ginasio', 'calendario']; parte = next((a for a in sys.argv[2:] if a in PARTES), None)
+PARTES = ['dados', 'ecras', 'ginasio', 'calendario', 'instala']; parte = next((a for a in sys.argv[2:] if a in PARTES), None)
 if not parte:
     ps = [(q, subprocess.Popen([sys.executable, __file__, EXE, q, *(['--imagens', IMG] if IMG else [])], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', env={**os.environ, 'PYTHONIOENCODING': 'utf-8'})) for q in PARTES]
     for q, p in ps: print('==', q); print(p.communicate()[0].strip())
@@ -20,8 +20,18 @@ def ok(c, t):
     print('ok   ' if c else 'FALHA', t, flush=True); c or falhas.append(t)
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
+    lento = False; falha = ''; troca = None
+    def do_GET(self):
+        f = self.path.split('?')[0].lstrip('/')
+        if self.falha and f == self.falha: return self.send_error(503)
+        if self.troca and f == 'sw.js':
+            b = (RAIZ/f).read_text(encoding='utf-8').replace(*self.troca).encode(); self.send_response(200); self.send_header('Content-Type', 'text/javascript'); self.send_header('Content-Length', str(len(b))); self.end_headers(); self.wfile.write(b); return
+        super().do_GET()
     def copyfile(self, a, b):
-        try: super().copyfile(a, b)
+        try:
+            if self.lento and self.path == '/bonecos.js':
+                while (x := a.read(160000)): b.write(x); b.flush(); time.sleep(.12)
+            else: super().copyfile(a, b)
         except ConnectionError: pass  # a pagina foi recarregada a meio
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, directory=str(RAIZ))); threading.Thread(target=srv.serve_forever, daemon=True).start(); URL = f'http://127.0.0.1:{srv.server_port}/'
 PARTILHA = """window.modo='grava';window.partilhas=[];navigator.canShare=d=>!!d.files&&d.files.every(f=>f instanceof File);
@@ -35,9 +45,10 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
     def telefone(w=390, h=844):
         c = b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, has_touch=True, is_mobile=True, reduced_motion='reduce'); g = c.new_page(); g.set_default_timeout(6000)
         g.on('pageerror', lambda e: erros.append(str(e))); g.on('console', lambda m: erros.append(m.text) if m.type == 'error' else None); g.on('request', lambda r: None if r.url.startswith((URL, 'data:', 'blob:')) else fora.append(r.url))
-        g.expose_function('grava', lambda n, t: (pasta/n).write_bytes(t.encode('latin-1')) and None); g.add_init_script(PARTILHA); g.goto(URL)
-        try: g.wait_for_selector('#nv button', timeout=6000)
+        g.expose_function('grava', lambda n, t: (pasta/n).write_bytes(t.encode('latin-1')) and None); g.add_init_script(PARTILHA); g.goto(URL, timeout=30000)
+        try: g.wait_for_selector("#nv button", timeout=20000)
         except Exception: print('FALHA a app nao arranca:', ' | '.join(erros) or g.inner_text('body')[:300], flush=True); os._exit(1)
+        g.click('[data-mv=fechaP]', timeout=30000)  # a app acabou de se descarregar
         return g
     def foto(g, n, tudo=False):
         if IMG: g.wait_for_timeout(700); g.screenshot(path=os.path.join(IMG, n+'.png'), full_page=tudo)
@@ -130,6 +141,24 @@ with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
         # sem rede
         g.evaluate('navigator.serviceWorker.ready.then(()=>1)'); g.wait_for_timeout(500); g.reload(); g.wait_for_selector('#nv button'); srv.shutdown(); srv.server_close(); g.reload(); g.wait_for_selector('#nv button'); g.wait_for_function('()=>window.motorP&&bEst==2', timeout=30000); ok(g.evaluate("document.fonts.ready.then(()=>document.fonts.check('16px \"Familjen Grotesk\"'))&&tr.length>10"), 'abre sem rede, com os dados e os bonecos')
         L = set(re.findall(r"'([^']+\.\w+)'", (RAIZ/'sw.js').read_text(encoding='utf-8').split('FICHEIROS=')[1].split(';')[0])); F = {f.name for f in RAIZ.iterdir() if f.is_file() and f.suffix in ('.js', '.css', '.html', '.woff2', '.png', '.webmanifest')}-{'sw.js'}; ok(L == F, f'a lista do sw.js esta completa {L ^ F}')
+
+    if parte == 'instala':
+        s = (RAIZ/'sw.js').read_text(encoding='utf-8'); L = re.findall(r"'([^']+)'", s.split('FICHEIROS=')[1].split(';')[0]); le = lambda f: (RAIZ/('index.html' if f == './' else f)).read_bytes()
+        n = sum(len(x if b'\0' in x else x.replace(b'\r\n', b'\n')) for x in map(le, L)); ok(f'TAMANHO={n};' in s, f'o tamanho no sw.js bate certo ({n})')
+        VE = "window.bar=[];new MutationObserver(()=>{const d=document.querySelector('#dsc'),b=d?.querySelector('b');if(b&&!d.hidden){const n=parseInt(b.textContent);if(bar.at(-1)!=n)bar.push(n);if(document.querySelector('#pdsc').open)window.cedo=1}}).observe(document,{subtree:true,childList:true,characterData:true,attributes:true})"
+        def novo():
+            c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, has_touch=True, is_mobile=True, reduced_motion='reduce'); g = c.new_page(); g.set_default_timeout(20000); g.on('pageerror', lambda e: erros.append(str(e))); g.add_init_script(VE); return g
+        # internet lenta: a barra sobe e so no fim aparece o aviso
+        H.lento = True; g = novo(); g.goto(URL); g.wait_for_function('()=>window.bar.at(-1)>=45'); ok(not g.evaluate("$('#pdsc').open") and g.is_visible('#dsc .pg1'), 'a meio: barra a vista e nenhum aviso'); foto(g, 'app_barra')
+        g.wait_for_selector('#pdsc[open]'); B1 = g.evaluate('bar'); ok(len(B1) > 6 and B1 == sorted(B1) and B1[-1] == 100, f'a barra so sobe, ate ao fim {B1[:4]}...{B1[-3:]}'); ok('Toda a informação necessária já foi descarregada' in g.inner_text('#pdsc') and not g.is_visible('#dsc') and not g.evaluate('window.cedo'), 'no fim: aviso, e a barra desaparece'); foto(g, 'app_completa')
+        g.click('[data-mv=fechaP]'); ok(not g.evaluate("$('#pdsc').open"), 'o aviso fecha-se'); g.evaluate('navigator.serviceWorker.ready.then(()=>1)'); g.wait_for_timeout(400); g.context.set_offline(True); g.reload(); g.wait_for_selector('#nv button'); g.wait_for_timeout(900)
+        ok(not g.is_visible('#dsc') and not g.evaluate("$('#pdsc').open"), 'depois disso abre sem internet e nao volta a avisar'); g.context.set_offline(False); H.lento = False
+        # versao nova: avisa em baixo, sem janela
+        H.troca = ("const VERSAO='", "const VERSAO='motus-nova-"); g.reload(); g.wait_for_function("()=>document.querySelector('#dsc').innerText.includes('Versão nova pronta')"); ok(not g.evaluate("$('#pdsc').open"), 'versao nova: diz para fechar e abrir'); foto(g, 'app_versao'); g.click('[data-mv=fechaD]')
+        H.troca = ('const VERSAO=\'', 'const VERSAO=\'motus-outra-'); g.add_init_script("const le=IDBFactory.prototype.open;IDBFactory.prototype.open=function(...a){if(!window.esp)window.esp=new Promise(r=>addEventListener('versao',()=>setTimeout(r,300)));const q=le.apply(this,a);return new Proxy(q,{set(o,k,f){o[k]=k=='onsuccess'?e=>esp.then(()=>f.call(o,e)):f;return true},get:(o,k)=>{const v=o[k];return typeof v=='function'?v.bind(o):v}})}"); g.reload(); g.wait_for_function("()=>document.querySelector('#dsc')?.innerText.includes('Versão nova pronta')"); ok(True, 'versao nova que chega antes de a app estar pronta: avisa na mesma'); H.troca = None
+        # a internet falha a meio: diz que nao ficou completa e deixa tentar outra vez
+        H.falha = 'casa.js'; g = novo(); g.goto(URL); g.wait_for_selector('#dsc [data-mv=instala]'); ok('não ficou completa' in g.inner_text('#dsc') and not g.evaluate("$('#pdsc').open"), 'falha: nunca diz que esta completa'); foto(g, 'app_falhou'); H.falha = ''; g.click('#dsc [data-mv=instala]'); g.wait_for_selector('#pdsc[open]'); ok(True, 'tentar outra vez completa a app')
+        ok(all(x >= 43.5 for x in g.evaluate("[...document.querySelectorAll('#pdsc button')].map(x=>x.getBoundingClientRect().height)")), 'botao com 44 px')
 
     if parte == 'calendario':
         seg = HOJE-datetime.timedelta(HOJE.weekday()-7); dia = lambda n: (seg+datetime.timedelta(n)).isoformat(); cal = exemplo.calendario(HOJE); W = lambda n, t: ((T/n).write_text(t, encoding='utf-8', newline=''), T/n)[1]

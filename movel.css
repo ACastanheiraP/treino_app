@@ -76,5 +76,11 @@ h2.t{font-size:18px;font-weight:600;margin:26px 0 8px}.s{color:var(--tx2);font-s
 #movel .tem{display:flex;width:100%}#movel .tem button{flex:1;min-height:48px}#movel .pal{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.pal button{display:flex;align-items:center;gap:10px;padding:0 12px;min-height:48px}.pal button[aria-pressed=true]{border-color:var(--tx)}
 /* um valor comprido passa para a linha de baixo em vez de alargar o ecra */
 .sv .va i{white-space:normal}
+/* a descarregar a app: por cima dos separadores */
+#dsc{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 65px);z-index:6;background:var(--sup);border-top:1px solid var(--li);padding:12px 18px;max-width:560px;margin:0 auto;display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+#dsc p{margin:0;flex:1;display:flex;gap:10px;font-size:15px;line-height:1.3}#dsc p b{margin-left:auto;font-variant-numeric:tabular-nums}#dsc .pg1{flex:1 0 100%;margin:0}#dsc .pg1 i{transition:width 200ms var(--sai)}#dsc button{min-height:44px}#dsc p i{font-style:normal;font-weight:700}#dsc .bom{color:var(--bom)}#dsc .av{color:var(--av)}
+/* aviso no fim da descarga: pedido dele, uma janela pequena ao centro */
+#pdsc{inset:0;margin:auto;width:min(340px,calc(100% - 36px));height:max-content;border:1px solid var(--li);border-radius:12px;background:var(--sup);padding:24px;text-align:center;overflow:visible;transform:none;transition:none}#pdsc .ok{display:block;margin:0 auto;width:34px;height:34px;fill:none;stroke:var(--bom);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#pdsc h2{font-size:20px;line-height:1.3;margin:10px 0 8px;text-wrap:balance}#pdsc p{margin:0 0 20px;color:var(--tx2)}#pdsc .p{width:100%;min-height:50px;font-size:17px;font-weight:600}
+.cdsc #ecra{padding-bottom:calc(env(safe-area-inset-bottom) + 170px)!important}
 /* treinos por marcar */
 .cw .li{min-height:0!important;position:relative}.cw .li::after{content:"";position:absolute;inset:-14px -8px}.tby{margin-top:6px}.tbt .seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%}.tbt .seg button{min-height:44px;flex:0 0 auto}.cm{min-height:76px}.dsm{max-width:none}.dsm button{min-height:58px}.pl .li{min-height:44px}.cw .li{min-height:0!important}
