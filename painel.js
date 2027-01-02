@@ -386,9 +386,10 @@ const AB={regras:['Como o plano decide',regras],treinos:['Treinos',treinos],corp
 function desenhar(){if(!B)return;if(gav){for(const k in AB)$('#'+k).hidden=k!=gav;$('#gt').textContent=AB[gav][0];AB[gav][1]();liga()}ecra()}
 function abrir(k,h){esconde();if(k=='plano'){diaP=null;semV=null;vista('plano');return}gav=k;const d=$('#gav');desenhar();if(!d.open)d.showModal();d.scrollTop=0;if(h){const c=[...d.querySelectorAll('#gc>section:not([hidden]) h3')].find(x=>x.textContent==h)?.closest('.cx');if(c)d.scrollTop=c.offsetTop-80}}
 /* coluna: hoje */
+const esforco=px=>px.ex?px.ex.map(x=>EX[x[0]].n).join(', '):(x=>(/Repetir (\d+)/.test(x[0])?RegExp.$1+' × ':'')+x.slice(1).filter(Boolean).join(', '))(px.p.find(x=>/esfor/i.test(x[0]))||px.p[1]||px.p[0]);
 function hoje(){if(!S0){$('#hoje').innerHTML='<div class="tp"><span class="rt">Plano</span></div><p class="fz">Ainda não há plano nesta base de dados.</p>';return}const a=agoraS(),pl=plano(a+1),w0=pl[a],w=w0.fechada?pl[a+1]:w0,h=iso(new Date()),px=hojeOuProx(w)||hojeOuProx(pl[a+1]),pm=[w,pl[a+1]].find(x=>x.ss.some(s=>s.e=='marcar'));const nt=noiteDe(h),b=balanco(w0),ve=veredicto(w0);
  const q=!px?'':px.dia==h?'hoje':px.dia==maisD(h,1)?'amanhã':DN[diaS(px.dia)].toLowerCase()+', '+curta(px.dia);let o='';
- const fz=px&&(px.ex?px.ex.map(x=>EX[x[0]].n).join(', '):(x=>(/Repetir (\d+)/.test(x[0])?RegExp.$1+' × ':'')+x.slice(1).filter(Boolean).join(', '))(px.p.find(x=>/esfor/i.test(x[0]))||px.p[1]||px.p[0]));
+ const fz=px&&esforco(px);
  o=`<div class="tp"><span class="rt">${px?'Próximo treino: '+q:'Plano'}</span><span class="ve alvo ${ve[0]}" data-d="${E(ve[2])}">${ve[1]}</span></div>`;
  if(px)o+=`<button class="px1" data-dia="${px.dia}" aria-label="Abrir no plano: ${E(px.n)}, ${px.alvo}"><span class="li2"><span class="h2">${px.n}</span><span class="alvo2">${px.alvo}</span></span>${fz&&fz!=px.alvo?`<span class="fz">${px.ex?'':'Esforço: '}${fz}</span>`:''}</button>`;
  else if(pm)o+=`<button class="px1" data-tray="${pm.seg}"><span class="li2"><span class="h2">Marcar os treinos</span><span class="alvo2">${pm.ss.filter(s=>s.e=='marcar').length}</span></span><span class="fz">Semana ${semN(pm.seg)[0]} (${faixa(pm.seg)})</span></button>`;

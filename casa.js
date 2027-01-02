@@ -43,6 +43,22 @@ copenhaga:{p:['adutores'],s:['obliquos'],v:{az:14,z:3.5,c:[-.5,-1.35,0]},pose:t=
 sissy:{p:['quadriceps'],s:[],v:{az:64,z:3.5,c:[0,-.3,.1]},pose:t=>({pos:[0,li(.02,-1.02,t),li(-.06,-.10,t)],bacia:li(0,-36,t),cab:li(0,16,t),pe:[.28,TOR+.24*t,li(-.17,-.42,t)],pes:44*t,abre:4,joelho:[.05,0,1],mao:[.44,1.35,.55],maoCorpo:1,cotovelo:[.6,-1,0],palma:150,dedos:20}),eq:nada},
 toalha:{p:['costas'],s:['biceps','trapezio'],v:{az:118,z:3.5,c:[0,-.3,.5]},pose:t=>({pos:[0,-.22,li(-1.15,-.45,t)],bacia:li(-22,-10,t),cab:li(14,4,t),pe:[.32,TOR,.55],pes:0,joelho:[.1,.2,1],mao:[.34,.95,li(1.28,.92,t)],cotovelo:[.35,-.5,-1],palma:90,dedos:90}),eq:(T,O)=>{T.caixa([0,-.2,1.75],[.16,5.7,1.1]);for(const s of [1,-1])T.pega(O.pega(s),O.pega(s).clone().set(.08*s,.95,1.42),.05)}}
 };
-for(const k in N)if(N[k])X[k]=N[k];})();
+for(const k in N)if(N[k])X[k]=N[k];
+/* correr, pedalar e nadar: o boneco do treino do dia, no ecra de abertura do telemovel */
+{const TAU=Math.PI*2,CH=TOR-.26,PAS=[[.02,.72],[0,.22],[0,-.35],[.16,-.95],[1,-1.35],[1.45,-.75],[1.02,.25],[.42,.82]];
+const passada=u=>{const n=PAS.length,f=((u%1)+1)%1*n,i=Math.floor(f),t=f-i,p=j=>PAS[(i+j+n)%n];return [0,1].map(c=>{const a=p(-1)[c],b=p(0)[c],d=p(1)[c],e=p(2)[c];return .5*(2*b+(d-a)*t+(2*a-5*b+4*d-e)*t*t+(3*b-a-3*d+e)*t*t*t)})},LAD=[['E',0],['D',.5]];
+X.correr={seq:1,p:['quadriceps','gemeos'],s:['gluteos','posteriores'],v:{az:66,z:3.45,c:[0,-.35,0]},pose:t=>{const u=t*6,o={pos:[0,-.13+.07*Math.sin(u*TAU*2-.6),-.06],bacia:9,cab:-7,joelho:[.03,.25,1],maoCorpo:1,cotovelo:[.18,-.45,-1],palma:90,dedos:80};
+ for(const [l,d] of LAD){const [y,z]=passada(u+d),b=.5+.5*Math.cos((u+d+.42)*TAU);o['pe'+l]=[.2,TOR+y,z];o['pes'+l]=li(-4,62,Math.min(1,Math.max(0,y/1.2)));o['mao'+l]=[li(.72,.46,b),li(.42,1.28,b),li(-.62,1.05,b)]}return o},eq:nada};
+let quadroE;
+X.pedalar={seq:1,p:['quadriceps'],s:['gluteos','gemeos','posteriores'],v:{az:74,z:3.7,c:[0,-.95,.55]},pose:t=>{const u=t*5,o={pos:[0,.10,-.35],bacia:38,torax:8,cab:-34,mao:[.44,-.02,2],cotovelo:[.5,-.6,-.6],joelho:[.02,.35,1],palma:60,dedos:80,punho:0,fase:u};
+ for(const [l,d] of LAD){const a=(u+d)*TAU;o['pe'+l]=[.26,-2.02+.42*Math.cos(a),.08+.42*Math.sin(a)];o['pes'+l]=8+10*Math.sin(a+.6)}return o},
+ eq:(T,O,t,P)=>{const base=O.pega(1),V=p=>base.clone().set(...p),claro=/papel|lilas/.test(document.documentElement.dataset.cor||''),R=1.12,y=CH+R,B=[0,-2.28,.28],D=[0,-.42,1.72],F=[0,y,2.5],A=[0,y,-1.45],J=[0,-.62,-.53];
+  const g=(a,b,r=.035)=>{const o=T.pega(V(a),V(b),r);if(claro&&o){if(!quadroE){quadroE=o.material.clone();quadroE.uniforms.c.value.set('#35606f')}o.material=quadroE}},roda=(c,q)=>[0,c[1]+R*Math.sin(q),c[2]+R*Math.cos(q)];
+  for(const c of [A,F]){for(let i=0;i<26;i++)g(roda(c,i/26*TAU),roda(c,(i+1)/26*TAU),.04);for(let i=0;i<5;i++)g(c,roda(c,i/5*TAU-P.fase*3),claro?.016:.011)}
+  g(B,[0,-.30,-.62]);g(B,[0,-.72,1.8]);g(J,D);g(B,A,.026);g(J,A,.026);g(D,F);g(D,[0,-.08,1.66]);g([0,-.08,1.66],[0,-.08,1.95]);g([-.5,-.08,1.95],[.5,-.08,1.95]);T.caixa([0,-.24,-.5],[.34,.10,.85]);
+  for(const d of [0,.5]){const a=(P.fase+d)*TAU,x=d?-.14:.14,k=[x,B[1]+.42*Math.cos(a),B[2]+.42*Math.sin(a)];g([x,B[1],B[2]],k,.03);g(k,[x*2.6,k[1],k[2]],.045)}}};
+X.nadar={seq:1,p:['costas','ombros'],s:['triceps','peito'],v:{az:62,el:16,z:3.3,c:[0,-1.75,.2]},pose:t=>{const u=t*3,o={pos:[0,-1.75,-.3],bacia:88,cab:-10,lado:16*Math.sin(u*TAU),joelho:[.02,-1,.1],cotovelo:[.55,.75,0],palma:180,dedos:6,pes:null,ponta:30};
+ for(const [l,d] of LAD){const a=(u+d)*TAU,s=Math.sin(a);o['mao'+l]=[li(.62,.8,Math.max(0,s)),-1.72+(s>0?.95:1.45)*s,1.35+1.72*Math.cos(a)];o['pe'+l]=[.24,-1.68+.24*Math.sin((u*3+d)*TAU),-3.02]}return o},eq:nada}}
+})();
 /* o movimento de um exercicio da lista, com o musculo principal dele. Sem movimento proprio, o corpo parado com o musculo aceso */
 window.movEx=f=>{let x=f.a&&window.X?.[f.a];if(!x){const b={...(window.X?.corpoF||{}),p:[f.m],s:[]};if(['gluteos','posteriores','gemeos','costas','trapezio','lombar','triceps'].includes(f.m)&&b.v)b.v={...b.v,az:148};return b}if(f.q&&x.eq&&(f.t!='k'||/haltere|kettlebell/i.test(f.n))){const eq=x.eq,c=f.t!='k';x={...x,eq:(T,...a)=>eq({...T,barra:c?()=>{}:p=>T.halter(p,[1,0,0],.26),halter:c?()=>{}:T.halter},...a)}}return x.p.includes(f.m)?x:{...x,p:[f.m],s:[...new Set([...x.p,...x.s])].filter(m=>m!=f.m)}};
