@@ -1,0 +1,10 @@
+/* so o que o app.css nao tem */
+h2{margin:26px 0 8px}
+.es{display:flex;gap:10px;align-items:baseline;border-top:1px solid var(--li);padding:11px 0}
+.es:last-child{border-bottom:1px solid var(--li)}
+.es>div{flex:1;min-width:0;overflow-wrap:anywhere}.es b{font-weight:600}.es .s{display:block}
+.es i{font-style:normal;font-weight:700;width:18px;flex:none;text-align:center;color:var(--tx2)}
+.es.ok i{color:var(--z2)}.es.at i{color:var(--su)}.es.ma i{color:var(--mau)}
+.es.ok,.es.at,.es.ma{display:flex;width:auto;height:auto;min-height:0;background:none;place-items:initial;color:var(--tx)}
+#aviso{bottom:calc(env(safe-area-inset-bottom) + 88px)}
+#bc{margin-top:12px}

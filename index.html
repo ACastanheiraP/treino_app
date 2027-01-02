@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- gerado por app.py no repositorio do painel: nao editar aqui -->
+<html lang="pt-PT"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<title>Motus</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Motus"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#07181f">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png">
+<script src="tema.js"></script><link rel="stylesheet" href="painel.css"><link rel="stylesheet" href="movel.css"></head>
+<body data-aba="hoje">
+<canvas id="palco" tabindex="0" role="img" aria-label="Percurso do treino em três dimensões. Arrasta para rodar, ou usa as setas do teclado."></canvas><div class="ceu"></div>
+<svg id="p2" aria-hidden="true"></svg><div class="rl" id="rini" hidden></div><div class="rl" id="ralto" hidden></div>
+<main id="ecra"><header class="topo"><h1>Motus</h1><div class="vis seg" role="group" aria-label="O que ver ao centro"><button data-v="treino" aria-pressed="true">Treinos feitos</button><button data-v="plano" aria-pressed="false">Plano</button></div><span id="estado" role="status"></span><div class="paleta"><button id="bco" aria-expanded="false" aria-controls="cores">Tema</button><div id="cores" hidden></div></div></header>
+<section class="centro" id="centro" aria-label="Treino escolhido"><div class="cab"><div class="li1"><button class="q" id="ant" aria-label="Treino anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="tn"></h2><button class="q" id="seg" aria-label="Treino seguinte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="gra" id="gra"></div></div><div id="gin" hidden></div><p class="amp" id="amp"></p></section>
+<section class="pulso" id="pulso" aria-label="Pulsação ao longo do treino"><div class="lei" id="lei"><button class="q" id="toc" aria-label="Repetir o treino"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></button><div id="leb" style="display:contents"></div><div id="modo" role="group" aria-label="Cor dos blocos" hidden></div></div><svg id="pul" preserveAspectRatio="none" tabindex="0" role="slider" aria-label="Ponto do treino" aria-valuemin="0" aria-valuemax="100"></svg><div class="leg" id="zl"></div></section>
+<section class="pl" id="pl" aria-label="Plano de treino"></section>
+<div class="lado" id="lado"><section class="hoje" id="hoje" aria-label="Próximo treino"></section><section class="corpo" id="corpoL" aria-label="Sinais vitais e metas"></section></div>
+<section class="tempo" aria-label="Linha do tempo"><div class="lin"><h2>Últimos meses e próximas duas semanas</h2><div class="leg" style="margin:0"><span><i style="background:var(--co)"></i>Corrida</span><span><i style="background:var(--bi)"></i>Bicicleta</span><span><i style="background:var(--na)"></i>Natação</span><span><i style="background:var(--tx2)"></i>Força e outros</span></div><button class="li" data-f2="todos">Todos os treinos</button></div><svg id="lt" role="img" aria-label="Treinos por dia. Usa os botões de treino anterior e seguinte para os percorrer."></svg></section></main>
+<dialog id="gav" aria-labelledby="gt"><div class="gt"><h2 id="gt"></h2><button class="q" id="fch" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="gc"><section id="regras" hidden></section><section id="treinos" hidden></section><section id="corpo" hidden></section><section id="registar" hidden></section><section id="movel" hidden></section><section id="metas" hidden></section></div></dialog>
+<div id="dica"></div>
+<div id="gy" hidden></div><div id="avs" role="status" hidden></div>
+<input type="file" id="fbase" accept=".txt,text/plain" hidden><input type="file" id="ftre" accept=".txt,text/plain" multiple hidden><input type="file" id="fcal" accept=".txt,text/plain" hidden><input type="file" id="fzip" accept=".zip,application/zip" hidden>
+<script src="cena.js"></script><script src="base.js"></script><script src="painel.js"></script><script src="nomes.js"></script><script src="dados.js"></script><script src="cofre.js"></script><script src="ginasio.js"></script><script src="movel.js"></script></body></html>
